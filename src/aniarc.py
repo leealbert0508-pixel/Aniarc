@@ -267,10 +267,11 @@ def main():
 
             # if click the colot button, then change the dot colot
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and menu_open and any(rect.collidepoint(event.pos) for rect in color_menu_btn):
-                i = enumerate(color_menu_btn)
-                current_color = COLORS[i]
-                menu_open = False
-                break
+                for i, rect in enumerate(color_menu_btn):
+                    if rect.collidepoint(event.pos):   
+                        current_color = COLORS[i]
+                        menu_open = False
+                        break
 
 
             # add dots
