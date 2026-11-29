@@ -95,14 +95,18 @@ def held_dots(dots, current):
     return result
     
 
-def draw_trail(screen, dots, frames_count, x, y, scale):
-    pts = []
-    for f in range(frames_count):
-        frames_dots = dots.get(f, [])
-        if frames_dots:
-            pts.append(frames_dots[0].to_screen(x, y, scale))
-    if len(pts) >= 2:
-        pygame.draw.lines(screen, (255, 200, 0), False, pts, 2)
+def draw_trail(screen, dots, frames_count, x, y, scale, only_color = None):
+    for color in COLORS:
+        if only_color != None and color != only_color:
+            continue 
+        pts = []
+        for f in range(frames_count):
+            same = [d for d in dots.get(f, []) if d.color == color]
+            if same:
+                pts.append(same[0].to_screen(x,y,scale))
+        if len(pts) >= 2:
+            pygame.draw.lines(screen, color, False, pts, 2)
+        
 
 def main():
     
@@ -319,7 +323,7 @@ def main():
 
         # Draw Trail
         if trail_mode:
-            draw_trail(screen, dots, len(frames), x, y, scale)
+            draw_trail(screen, dots, len(frames), x, y, scale, current_color if solo_mode else None)
 
         for d in held_dots(dots, current):
             if solo_mode and d.color != current_color:
