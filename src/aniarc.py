@@ -81,14 +81,18 @@ def draw_button(screen, font, rect, label, active=False):
     screen.blit(text, text_rect)
 
 def held_dots(dots, current):
-    # if current frame not dots, find previous frames dots
-    # star from current frame, go backward.
-    for f in range(current, -1, -1):
-        # if find dots, return the dot
-        if dots.get(f):
-            return dots[f]
-    # if there are no dots, returen empty list
-    return[]
+    result = []
+    for color in COLORS:
+        found = False
+        for f in range(current, -1, -1):
+            # find the lastest dots of this color
+            for d in dots.get(f, []):
+             if d.color == color:
+                result.append(d)
+                found = True
+            if found:
+                break
+    return result
     
 
 def draw_trail(screen, dots, frames_count, x, y, scale):
@@ -99,16 +103,6 @@ def draw_trail(screen, dots, frames_count, x, y, scale):
             pts.append(frames_dots[0].to_screen(x, y, scale))
     if len(pts) >= 2:
         pygame.draw.lines(screen, (255, 200, 0), False, pts, 2)
-
-def color_change(current_color):
-    
-    
-    #創建點擊按鈕後的選單
-
-    #當用戶點擊顏色按鈕時展開選單
-    #當用戶點擊選單上的顏色後切換顏色
-    
-    return current_color
 
 def main():
     
@@ -161,6 +155,7 @@ def main():
     x = (win_w - new_size[0]) // 2
     y = tool_bar_h + (win_h - tool_bar_h - new_size[1]) // 2
 
+# Mode
     # Edit mode(to add dot)
     edit_mode = False
     # 繪製 botton of edit mode
@@ -174,6 +169,10 @@ def main():
     # Color changing mode
     menu_open = False
 
+    # Solo mode
+    solo_mode = False
+
+#Button
     #繪製調整dot大小的按鈕
     minus_btn = pygame.Rect(90, 9, 32, 32)
     plus_btn = pygame.Rect(170, 9, 32, 32)
@@ -181,7 +180,11 @@ def main():
     # 顏色按鈕
     color_btn = pygame.Rect(305, 9, 32, 32)
     color_menu_btn = [pygame.Rect(309, 49 + i * 28, 24, 24) for i in range(len(COLORS))]
-    
+
+    # Solo Button
+    solo_btn = pygame.Rect(345, 9, 60, 32)
+
+# Screen/Window
     # 創建視窗(按照機算出的視窗大小)
     screen = pygame.display.set_mode((win_w, win_h))
 
@@ -244,6 +247,10 @@ def main():
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and trail_btn.collidepoint(event.pos):
                 trail_mode = not trail_mode
 
+            # Solo MOde
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and solo_btn.collidepoint(event.pos):
+                solo_mode = not solo_mode
+
             #change dot size
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and minus_btn.collidepoint(event.pos):
                 if dot_r > 1:
@@ -272,7 +279,6 @@ def main():
                         current_color = COLORS[i]
                         menu_open = False
                         break
-
 
             # add dots
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and edit_mode == True and pygame.Rect(x, y, new_size[0], new_size[1]).collidepoint(event.pos):
@@ -316,6 +322,8 @@ def main():
             draw_trail(screen, dots, len(frames), x, y, scale)
 
         for d in held_dots(dots, current):
+            if solo_mode and d.color != current_color:
+                continue
             d.draw(screen, x, y, scale, dot_r)
 
         # 畫工具列
@@ -326,6 +334,7 @@ def main():
         draw_button(screen, font, trail_btn, "Trail", trail_mode)
         draw_button(screen, font, minus_btn, "-")
         draw_button(screen, font, plus_btn, "+")
+        draw_button(screen, font, solo_btn, "Solo", solo_mode)
 
         # Draw Color Button
         if menu_open:
