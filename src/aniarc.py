@@ -256,7 +256,7 @@ def main():
                 else:
                     pass
 
-            # change color
+            # change color menu
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and color_btn.collidepoint(event.pos):
                 menu_open = not menu_open
                 print(menu_open)
@@ -264,6 +264,14 @@ def main():
             # close menu when clicking outside it
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and menu_open and not color_btn.collidepoint(event.pos) and not any(rect.collidepoint(event.pos) for rect in color_menu_btn):
                 menu_open = False
+
+            # if click the colot button, then change the dot colot
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and menu_open and any(rect.collidepoint(event.pos) for rect in color_menu_btn):
+                i = enumerate(color_menu_btn)
+                current_color = COLORS[i]
+                menu_open = False
+                break
+
 
             # add dots
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and edit_mode == True and pygame.Rect(x, y, new_size[0], new_size[1]).collidepoint(event.pos):
