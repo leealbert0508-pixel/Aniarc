@@ -149,15 +149,18 @@ def main():
     #工具列
     tool_bar_h = 50
 
+    #Time Line
+    timeline_h = 30
+
     #圖片大小/視窗大小 = 相對比例(用於縮放)
-    scale = min(win_w / img_w, (win_h - tool_bar_h) / img_h, 1.0)
+    scale = min(win_w / img_w, (win_h - tool_bar_h - timeline_h) / img_h, 1.0)
 
     # 計算 new size of img
     new_size = (int(img_w * scale), int(img_h * scale))
 
     # 獲取置中座標
     x = (win_w - new_size[0]) // 2
-    y = tool_bar_h + (win_h - tool_bar_h - new_size[1]) // 2
+    y = tool_bar_h + (win_h - tool_bar_h - timeline_h - new_size[1]) // 2
 
 # Mode
     # Edit mode(to add dot)
@@ -176,6 +179,9 @@ def main():
     # Solo mode
     solo_mode = False
 
+    #if keep clicking
+    dragging = False
+
 #Button
     #繪製調整dot大小的按鈕
     minus_btn = pygame.Rect(90, 9, 32, 32)
@@ -191,6 +197,9 @@ def main():
 # Screen/Window
     # 創建視窗(按照機算出的視窗大小)
     screen = pygame.display.set_mode((win_w, win_h))
+
+    timeline = pygame.Rect(0, win_h - timeline_h, win_w, timeline_h)
+    cell_w = win_w/len(frames)
 
     # 設定視窗標題
     pygame.display.set_caption("Aniarc")
@@ -284,6 +293,18 @@ def main():
                         menu_open = False
                         break
 
+            # if click the tl, jump to that frame, x = frame on the tl.
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and timeline.collidepoint(event.pos):
+                dragging = True
+                current = int(event.pos[0]/cell_w)
+
+            #if dragging
+            elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+                dragging = False
+            elif event.type == pygame.MOUSEMOTION and dragging:
+                current = int(event.pos[0]/cell_w)
+                current = max(0, min(len(frames) - 1, current))
+
             # add dots
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and edit_mode == True and pygame.Rect(x, y, new_size[0], new_size[1]).collidepoint(event.pos):
                 mx, my = event.pos
@@ -332,6 +353,10 @@ def main():
 
         # 畫工具列
         pygame.draw.rect(screen, (45, 45, 45), (0, 0, win_w, tool_bar_h))
+
+        pygame.draw.rect(screen, (45, 45, 45), timeline)
+        playhead = pygame.Rect(int(current*cell_w), timeline.y, int(cell_w), timeline_h)
+        pygame.draw.rect(screen, (255, 200, 0), playhead)
         
     # Draw Button
         draw_button(screen, font, edit_btn, "Edit", edit_mode)
