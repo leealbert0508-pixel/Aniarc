@@ -106,7 +106,25 @@ def draw_trail(screen, dots, frames_count, x, y, scale, only_color = None):
                 pts.append(same[0].to_screen(x,y,scale))
         if len(pts) >= 2:
             pygame.draw.lines(screen, color, False, pts, 2)
-        
+
+def get_motion_frames(dots, only_color=None):
+    last_position_by_color = {}
+    motion_frames = set()
+
+    for frame_index in sorted(dots):
+        for dot in dots[frame_index]:
+            if only_color is not None and dot.color != only_color:
+                continue
+
+            position = (dot.ox, dot.oy)
+            previous = last_position_by_color.get(dot.color)
+
+            if position != previous:
+                motion_frames.add(frame_index)
+
+            last_position_by_color[dot.color] = position
+
+    return motion_frames
 
 def main():
     
@@ -253,7 +271,7 @@ def main():
                         dots[action[1]].insert(action[2], action[3])
                     elif action[0] == "replace":
                         dots[action[1]][action[2]] = action[3]
-                        
+
             elif event.type == pygame.KEYUP and event.key == pygame.K_SPACE:
                 space_held = False
 
@@ -367,11 +385,21 @@ def main():
 
         # 畫工具列
         pygame.draw.rect(screen, (45, 45, 45), (0, 0, win_w, tool_bar_h))
-
         pygame.draw.rect(screen, (45, 45, 45), timeline)
         playhead = pygame.Rect(int(current*cell_w), timeline.y, int(cell_w), timeline_h)
         pygame.draw.rect(screen, (255, 200, 0), playhead)
         
+        only_color = current_color if solo_mode else None
+        for frame_index in get_motion_frames(dots, only_color):
+            marker_x = timeline.left + int((frame_index + 0.5) * cell_w)
+            pygame.draw.line(
+                screen,
+                (255, 60, 60),
+                (marker_x, timeline.bottom - 17),
+                (marker_x, timeline.bottom - 2),
+                1,
+            )
+
     # Draw Button
         draw_button(screen, font, edit_btn, "Edit", edit_mode)
         draw_button(screen, font, trail_btn, "Trail", trail_mode)
