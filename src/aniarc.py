@@ -251,6 +251,9 @@ def main():
                         dots[action[1]].pop()
                     elif action[0] == "del":
                         dots[action[1]].insert(action[2], action[3])
+                    elif action[0] == "replace":
+                        dots[action[1]][action[2]] = action[3]
+                        
             elif event.type == pygame.KEYUP and event.key == pygame.K_SPACE:
                 space_held = False
 
@@ -313,9 +316,17 @@ def main():
             # screen size to image size
                 ox = (mx - x) / scale
                 oy = (my - y) / scale
-                dots.setdefault(current, []).append(Dot(ox, oy, current_color))
-                # stored dots history
-                history.append(('add', current))
+                frame_dots = dots.setdefault(current, [])
+                new_dot = Dot(ox, oy, current_color)
+
+                for i, old_dot in enumerate(frame_dots):
+                    if old_dot.color == current_color:
+                        history.append(("replace", current, i, old_dot))
+                        frame_dots[i] = new_dot
+                        break
+                else:
+                    frame_dots.append(new_dot)
+                    history.append(("add", current))
                 
             #remove dot
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 3 and edit_mode:
