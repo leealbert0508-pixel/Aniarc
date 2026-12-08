@@ -234,8 +234,10 @@ def main():
                 running = False
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_RIGHT:
+                    playing = False
                     current = (current + 1)%len(frames)
                 elif event.key == pygame.K_LEFT:
+                    playing = False
                     current = (current - 1)%len(frames)
                 elif event.key == pygame.K_SPACE and not space_held:
                     # change the result(true and false)
@@ -279,7 +281,6 @@ def main():
             # change color menu
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and color_btn.collidepoint(event.pos):
                 menu_open = not menu_open
-                print(menu_open)
 
             # close menu when clicking outside it
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and menu_open and not color_btn.collidepoint(event.pos) and not any(rect.collidepoint(event.pos) for rect in color_menu_btn):
@@ -295,6 +296,7 @@ def main():
 
             # if click the tl, jump to that frame, x = frame on the tl.
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and timeline.collidepoint(event.pos):
+                playing = False
                 dragging = True
                 current = int(event.pos[0]/cell_w)
 
@@ -320,7 +322,8 @@ def main():
             # button 3 == right mouse
                 mx, my = event.pos
                 for i, d in enumerate(dots.get(current, [])):
-
+                    if solo_mode and d.color != current_color: 
+                        continue
                     if d.hit(mx, my, x, y, scale, dot_r):
                         # stored history
                         history.append(('del', current, i, d))
